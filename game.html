@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>K-POP STAGE CLASH — Neon Rhythm & Trivia Arcade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --neon-cyan: #38bdf8;
+      --neon-pink: #ec4899;
+      --neon-purple: #a855f7;
+      --bg-deep: #060714;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-deep);
+      color: #f8fafc;
+      overflow-x: hidden;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(236, 72, 153, 0.16) 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 50% 90%, rgba(168, 85, 247, 0.18) 0%, transparent 50%),
+        linear-gradient(180deg, #050611 0%, #0a0c20 55%, #070816 100%);
+    }
+
+    .font-display {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    /* Animated stage spotlight grid */
+    .stage-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-size: 48px 48px;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(236, 72, 153, 0.04) 1px, transparent 1px);
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 88%);
+      z-index: 0;
+    }
+
+    /* Glassmorphism panels */
+    .glass-panel {
+      background: rgba(15, 19, 42, 0.68);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .glass-card {
+      background: linear-gradient(145deg, rgba(22, 27, 58, 0.78), rgba(11, 14, 33, 0.85));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(56, 189, 248, 0.7);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.22), 0 0 42px rgba(236, 72, 153, 0.14);
+    }
+
+    /* Neon glows */
+    .neon-text-gradient {
+      background: linear-gradient(90deg, #38bdf8 0%, #ec4899 50%, #a855f7 100%);
+    
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 16px rgba(236, 72, 153, 0.35));
+    }
+
+    .neon-border-cyan {
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.3), inset 0 0 10px rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+
+    .neon-border-pink {
+      box-shadow: 0 0 16px rgba(236, 72, 153, 0.35), inset 0 0 10px rgba(236, 72, 153, 0.15);
+      border-color: rgba(236, 72, 153, 0.65);
+    }
+
+    /* Equalizer Bars */
+    .eq-bar {
+      width: 5px;
+      border-radius: 999px;
+      background: linear-gradient(to top, #38bdf8, #ec4899, #a855f7);
+      transform-origin: bottom;
+      animation: eqIdle 1.2s ease-in-out infinite alternate;
+    }
+
+    .eq-playing .eq-bar {
+      animation: eqActive 0.38s ease-in-out infinite alternate;
+    }
+
+    @keyframes eqIdle {
+      0% { transform: scaleY(0.22); opacity: 0.55; }
+      100% { transform: scaleY(0.5); opacity: 0.85; }
+    }
+
+    @keyframes eqActive {
+      0% { transform: scaleY(0.25); }
+      100% { transform: scaleY(1); }
+    }
+
+    /* Option Button States */
+    .option-btn {
+      background: rgba(20, 26, 56, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      transition: all 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      transform: translateX(4px);
+    }
+
+    .option-btn.correct {
+      background: rgba(16, 185, 129, 0.25) !important;
+      border-color: #10b981 !important;
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.35);
+    }
+
+    .option-btn.wrong {
+      background: rgba(244, 63, 94, 0.25) !important;
+      border-color: #f43f5e !important;
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.35);
+    }
+
+    /* Rhythm Stage Canvas Container */
+    #rhythm-canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      height: 440px;
+      margin: 0 auto;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(168, 85, 247, 0.45);
+      box-shadow: 0 0 36px rgba(168, 85, 247, 0.28);
+      background: linear-gradient(180deg, rgba(8, 10, 28, 0.96) 0%, rgba(18, 12, 42, 0.96) 100%);
+    }
+
+    .fever-glow {
+      animation: feverPulse 0.6s infinite alternate;
+    }
+
+    @keyframes feverPulse {
+      from {
+        box-shadow: 0 0 25px rgba(56, 189, 248, 0.5), 0 0 45px rgba(236, 72, 153, 0.45);
+        border-color: #38bdf8;
+      }
+      to {
+        box-shadow: 0 0 40px rgba(236, 72, 153, 0.75), 0 0 65px rgba(168, 85, 247, 0.65);
+        border-color: #ec4899;
+      }
+    }
+
+    /* Confetti Canvas */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Pulse ring for audio play button */
+    @keyframes ringPulse {
+      0% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(236, 72, 153, 0); }
+      100% { transform: scale(0.96); box-shadow: 0 0 0 0 rgba(236, 72, 153, 0); }
+    }
+
+    .pulse-play {
+      animation: ringPulse 1.8s infinite;
+    }
+  </style>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="antialiased selection:bg-pink-500 selection:text-white">
+  <div class="stage-grid"></div>
+  <canvas id="fx-canvas"></canvas>
+       <ul id="navbar">
+      <li><a class="active" href="index.html">Home</a></li>
+      <li><a href="the most poular songs.html">Most Popular</a></li>
+      <li><a href="game.html">Game</a></li>
+      <li><a href="about.html">About</a></li>
+    </ul>
+  <!-- Main App Shell -->
+  <div class="relative z-10 max-w-5xl mx-auto px-4 py-5 sm:py-7 flex flex-col min-h-screen">
+    
+    <!-- Top HUD Header -->
+    <header class="glass-panel rounded-2xl px-4 sm:px-6 py-3.5 mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-400 via-pink-500 to-purple-600 flex items-center justify-center shadow-lg shadow-pink-500/30">
+          <!-- Neon Lightstick SVG Icon -->
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="7" r="4.5" />
+            <path d="M12 11.5V21" stroke-linecap="round"/>
+            <path d="M9.5 15.5H14.5" stroke-linecap="round"/>
+            <path d="M5 4L3.5 2.5M19 4L20.5 2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display font-black text-lg sm:text-xl tracking-wider neon-text-gradient leading-none">
+            K-POP STAGE CLASH
+          </h1>
+          <p class="text-[11px] uppercase tracking-[0.2em] text-slate-400 mt-1">Cyber Idol Arena</p>
+        </div>
+      </div>
+
+      <!-- Live Equalizer + Score & Streak HUD -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <!-- Equalizer visualizer -->
+        <div id="global-eq" class="hidden sm:flex items-end gap-1 h-6 px-2" title="Stage Synth Visualizer">
+          <div class="eq-bar h-full" style="animation-delay: 0.05s"></div>
+          <div class="eq-bar h-full" style="animation-delay: 0.2s"></div>
+          <div class="eq-bar h-full" style="animation-delay: 0.12s"></div>
+          <div class="eq-bar h-full" style="animation-delay: 0.3s"></div>
+          <div class="eq-bar h-full" style="animation-delay: 0.16s"></div>
+        </div>
+
+        <div class="flex items-center gap-2.5 sm:gap-4 text-xs sm:text-sm">
+          <div class="bg-slate-900/80 border border-cyan-500/30 rounded-xl px-3 py-1.5 text-center">
+            <span class="text-slate-400 block text-[10px] uppercase tracking-wider">Score</span>
+            <span id="hud-score" class="font-display font-bold text-cyan-400 text-sm sm:text-base">0</span>
+          </div>
+          <div class="bg-slate-900/80 border border-pink-500/30 rounded-xl px-3 py-1.5 text-center">
+            <span class="text-slate-400 block text-[10px] uppercase tracking-wider">Combo</span>
+            <span id="hud-combo" class="font-display font-bold text-pink-400 text-sm sm:text-base">0x</span>
+          </div>
+          <div class="bg-slate-900/80 border border-purple-500/30 rounded-xl px-3 py-1.5 text-center">
+            <span class="text-slate-400 block text-[10px] uppercase tracking-wider">Best</span>
+            <span id="hud-best" class="font-display font-bold text-purple-400 text-sm sm:text-base">0</span>
+          </div>
+        </div>
+
+        <button id="mute-btn" onclick="toggleMute()" class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-700/70 hover:border-cyan-400 text-slate-300 transition" title="Toggle Audio">
+          <svg id="icon-sound-on" class="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="icon-sound-off" class="w-5 h-5 text-rose-400 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: MAIN LOBBY -->
+    <main id="screen-lobby" class="flex-1 flex flex-col justify-center">
+      <div class="text-center max-w-2xl mx-auto mb-8">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-pink-500/15 border border-pink-500/40 text-pink-300 text-xs font-semibold tracking-wider uppercase mb-4">
+          <span class="w-2 h-2 rounded-full bg-pink-400 animate-ping"></span>
+          Live Cyber Stage • Web Audio Synth Engine
+        </div>
+        <h2 class="font-display text-3xl sm:text-5xl font-black tracking-tight text-white mb-3">
+          RULE THE <span class="neon-text-gradient">K-POP STAGE</span>
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+          Identify iconic synthesized K-Pop hooks, decode fandom & emoji lore, or hit neon lightstick beats on the main stage to earn your Idol Rank.
+        </p>
+      </div>
+
+      <!-- 3 Game Mode Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+        <!-- Mode 1 -->
+        <button onclick="startMode('hook')" class="glass-card rounded-2xl p-6 text-left flex flex-col justify-between group cursor-pointer">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-12 h-12 rounded-xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-cyan-300 group-hover:scale-110 transition">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+                </svg>
+              </span>
+              <span class="text-[11px] font-display font-bold px-2.5 py-1 rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                15s / ROUND
+              </span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white group-hover:text-cyan-300 transition mb-2">
+              HOOK & BEAT
+            </h3>
+            <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-4">
+              Listen to live Web Audio chiptune/synth hooks + lyric & concept clues to name the hit track and group before time runs out!
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-slate-800 text-xs font-semibold text-cyan-400">
+            <span>8 Stage Rounds</span>
+            <span class="group-hover:translate-x-1 transition">ENTER STAGE →</span>
+          </div>
+        </button>
+
+        <!-- Mode 2 -->
+        <button onclick="startMode('lore')" class="glass-card rounded-2xl p-6 text-left flex flex-col justify-between group cursor-pointer">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-12 h-12 rounded-xl bg-pink-500/15 border border-pink-400/40 flex items-center justify-center text-pink-300 group-hover:scale-110 transition">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </span>
+              <span class="text-[11px] font-display font-bold px-2.5 py-1 rounded-md bg-pink-500/15 text-pink-300 border border-pink-500/30">
+                RAPID QUIZ
+              </span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white group-hover:text-pink-300 transition mb-2">
+              FANDOM & LORE RUSH
+            </h3>
+            <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-4">
+              Rapid-fire trivia covering official fandoms (STAY, ARMY, BLINK, GLLIT, MY...), agencies, debut years, and 3-emoji song puzzles!
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-slate-800 text-xs font-semibold text-pink-400">
+            <span>10 Lore Questions</span>
+            <span class="group-hover:translate-x-1 transition">ENTER STAGE →</span>
+          </div>
+        </button>
+
+        <!-- Mode 3 -->
+        <button onclick="startMode('rhythm')" class="glass-card rounded-2xl p-6 text-left flex flex-col justify-between group cursor-pointer">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="w-12 h-12 rounded-xl bg-purple-500/15 border border-purple-400/40 flex items-center justify-center text-purple-300 group-hover:scale-110 transition">
+                <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
+              </span>
+              <span class="text-[11px] font-display font-bold px-2.5 py-1 rounded-md bg-purple-500/15 text-purple-300 border border-purple-500/30">
+                D • F • J • K
+              </span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white group-hover:text-purple-300 transition mb-2">
+              LIGHTSTICK RHYTHM
+            </h3>
+            <p class="text-slate-400 text-xs sm:text-sm leading-relaxed mb-4">
+              4-lane arcade rhythm challenge synced to an original synthesized K-Pop beat track! Trigger Stage Fever Mode with high combos.
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-3 border-t border-slate-800 text-xs font-semibold text-purple-400">
+            <span>45s Encore Track</span>
+            <span class="group-hover:translate-x-1 transition">ENTER STAGE →</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Featured Roster Ticker -->
+      <div class="glass-panel rounded-2xl px-4 py-3 text-center">
+        <p class="text-[11px] uppercase tracking-widest text-slate-400 mb-1.5">Featured Stage Lineup</p>
+        <div class="flex flex-wrap justify-center gap-2 text-xs font-medium text-slate-200">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/60">Stray Kids</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/60">BTS</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/60">BLACKPINK</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/60">ILLIT</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/60">TWICE</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/60">aespa</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/60">NewJeans</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/60">SEVENTEEN</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/60">ITZY</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/60">NMIXX</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/60">ENHYPEN</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/60">LE SSERAFIM</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/60">IVE</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700/60">EXO</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- SCREEN 2: HOOK & BEAT / FANDOM & LORE QUIZ VIEW -->
+    <section id="screen-quiz" class="hidden flex-1 flex flex-col justify-center max-w-3xl w-full mx-auto">
+      <div class="glass-panel rounded-3xl p-5 sm:p-8">
+        <!-- Top Round & Timer Bar -->
+        <div class="flex items-center justify-between gap-4 mb-4">
+          <button onclick="goHome()" class="text-xs font-semibold text-slate-400 hover:text-white flex items-center gap-1.5 transition">
+            ← Lobby
+          </button>
+          <div class="flex items-center gap-2">
+            <span id="quiz-mode-badge" class="px-3 py-1 rounded-full text-xs font-display font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">
+              HOOK & BEAT
+            </span>
+            <span id="quiz-progress" class="text-xs font-display font-bold text-slate-300 bg-slate-900/90 px-3 py-1 rounded-full border border-slate-700">
+              1 / 8
+            </span>
+          </div>
+          <div class="font-display font-bold text-sm sm:text-base text-pink-400" id="quiz-timer-text">
+            15.0s
+          </div>
+        </div>
+
+        <!-- Timer Progress Bar -->
+        <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden mb-6 border border-slate-800">
+          <div id="quiz-timer-bar" class="h-full bg-gradient-to-r from-cyan-400 via-pink-500 to-purple-500 transition-all duration-75" style="width: 100%"></div>
+        </div>
+
+        <!-- Synth Audio Player Box (Visible in Hook & Beat mode) -->
+        <div id="synth-player-box" class="mb-6 p-4 rounded-2xl bg-slate-900/80 border border-cyan-500/35 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <button id="replay-hook-btn" onclick="replayCurrentHook()" class="pulse-play w-14 h-14 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-pink-500/30 hover:scale-105 transition cursor-pointer shrink-0">
+              <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z"/>
+              </svg>
+            </button>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-display font-bold uppercase tracking-wider text-cyan-400">Synth Hook Preview</span>
+                <span id="hook-bpm-tag" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">128 BPM</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-1">Tap the play button anytime to replay the melody riff!</p>
+            </div>
+          </div>
+          <div id="card-eq" class="flex items-end gap-1.5 h-9 px-3">
+            <div class="eq-bar h-full" style="animation-delay: 0.05s"></div>
+            <div class="eq-bar h-full" style="animation-delay: 0.18s"></div>
+            <div class="eq-bar h-full" style="animation-delay: 0.08s"></div>
+            <div class="eq-bar h-full" style="animation-delay: 0.25s"></div>
+            <div class="eq-bar h-full" style="animation-delay: 0.14s"></div>
+            <div class="eq-bar h-full" style="animation-delay: 0.28s"></div>
+            <div class="eq-bar h-full" style="animation-delay: 0.1s"></div>
+          </div>
+        </div>
+
+        <!-- Clue / Question Display -->
+        <div class="mb-6 text-center sm:text-left">
+          <div id="question-category" class="text-xs font-semibold uppercase tracking-widest text-purple-400 mb-2">
+            LYRIC & CONCEPT CLUE
+          </div>
+          <div id="question-emojis" class="text-4xl sm:text-5xl mb-3 tracking-widest hidden"></div>
+          <h3 id="question-prompt" class="text-lg sm:text-2xl font-bold text-white leading-snug">
+            Loading stage prompt...
+          </h3>
+          <p id="question-subclue" class="text-xs sm:text-sm text-cyan-300/90 mt-2 font-medium"></p>
+        </div>
+
+        <!-- 4 Multiple Choice Options -->
+        <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Feedback Banner -->
+        <div id="quiz-feedback" class="hidden mt-5 p-3.5 rounded-xl text-center text-sm font-semibold"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: LIGHTSTICK RHYTHM ARCADE -->
+    <section id="screen-rhythm" class="hidden flex-1 flex flex-col items-center justify-center max-w-2xl w-full mx-auto">
+      <div class="glass-panel rounded-3xl p-4 sm:p-6 w-full">
+        <div class="flex items-center justify-between mb-3">
+          <button onclick="stopRhythmAndGoHome()" class="text-xs font-semibold text-slate-400 hover:text-white transition">
+            ← Exit Stage
+          </button>
+          <div class="flex items-center gap-2">
+            <span id="fever-badge" class="hidden px-3 py-0.5 rounded-full text-xs font-display font-black bg-gradient-to-r from-cyan-400 to-pink-500 text-slate-950 animate-bounce">
+              ⚡ STAGE FEVER 2X ⚡
+            </span>
+            <span class="font-display text-xs sm:text-sm font-bold text-purple-300" id="rhythm-timer">45s</span>
+          </div>
+          <div class="text-xs font-display font-bold text-cyan-400">
+            ACC: <span id="rhythm-acc">100%</span>
+          </div>
+        </div>
+
+        <!-- Rhythm Canvas -->
+        <div id="rhythm-canvas-wrap">
+          <canvas id="rhythm-canvas"></canvas>
+        </div>
+
+        <!-- Touch / Click Lane Controls for Mobile & Mouse -->
+        <div class="grid grid-cols-4 gap-2 max-w-[460px] mx-auto mt-3">
+          <button onpointerdown="triggerLane(0)" class="py-3 rounded-xl bg-cyan-500/20 border border-cyan-400/50 active:bg-cyan-400/50 font-display font-black text-cyan-300 text-sm sm:text-base shadow-md">
+            D
+          </button>
+          <button onpointerdown="triggerLane(1)" class="py-3 rounded-xl bg-pink-500/20 border border-pink-400/50 active:bg-pink-400/50 font-display font-black text-pink-300 text-sm sm:text-base shadow-md">
+            F
+          </button>
+          <button onpointerdown="triggerLane(2)" class="py-3 rounded-xl bg-purple-500/20 border border-purple-400/50 active:bg-purple-400/50 font-display font-black text-purple-300 text-sm sm:text-base shadow-md">
+            J
+          </button>
+          <button onpointerdown="triggerLane(3)" class="py-3 rounded-xl bg-amber-500/20 border border-amber-400/50 active:bg-amber-400/50 font-display font-black text-amber-300 text-sm sm:text-base shadow-md">
+            K
+          </button>
+        </div>
+        <p class="text-center text-[11px] text-slate-400 mt-2">
+          Press <span class="text-white font-bold">D, F, J, K</span> keys or tap the neon pads when lightsticks cross the hit line!
+        </p>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: STAGE RESULT SUMMARY -->
+    <section id="screen-results" class="hidden flex-1 flex flex-col justify-center max-w-xl w-full mx-auto">
+      <div class="glass-panel rounded-3xl p-6 sm:p-8 text-center relative overflow-hidden">
+        <div class="inline-block px-3.5 py-1 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-300 text-xs font-display font-bold tracking-widest uppercase mb-3">
+          STAGE PERFORMANCE COMPLETE
+        </div>
+
+        <!-- Rank Badge -->
+        <div class="my-4">
+          <div id="result-badge-icon" class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-tr from-cyan-400 via-pink-500 to-purple-600 flex items-center justify-center text-4xl shadow-xl shadow-pink-500/30 mb-3">
+            👑
+          </div>
+          <p class="text-xs uppercase tracking-widest text-slate-400">Idol Rank Achieved</p>
+          <h2 id="result-rank-title" class="font-display text-2xl sm:text-4xl font-black neon-text-gradient mt-1">
+            K-POP LEGEND
+          </h2>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-3 gap-3 my-6">
+          <div class="bg-slate-900/80 border border-cyan-500/30 rounded-2xl p-3">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Final Score</span>
+            <span id="result-score" class="font-display font-black text-lg sm:text-2xl text-cyan-400">0</span>
+          </div>
+          <div class="bg-slate-900/80 border border-pink-500/30 rounded-2xl p-3">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Max Combo</span>
+            <span id="result-combo" class="font-display font-black text-lg sm:text-2xl text-pink-400">0x</span>
+          </div>
+          <div class="bg-slate-900/80 border border-purple-500/30 rounded-2xl p-3">
+            <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Accuracy</span>
+            <span id="result-accuracy" class="font-display font-black text-lg sm:text-2xl text-purple-400">100%</span>
+          </div>
+        </div>
+
+        <p id="result-message" class="text-sm text-slate-300 mb-6">
+          All-Kill! Your stage presence shattered the stadium charts!
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <button onclick="replayLastMode()" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 via-pink-500 to-purple-600 font-display font-bold text-sm text-white shadow-lg shadow-pink-500/30 hover:opacity-95 transition cursor-pointer">
+            PLAY AGAIN ↻
+          </button>
+          <button onclick="goHome()" class="px-6 py-3.5 rounded-xl bg-slate-800/90 border border-slate-700 hover:border-cyan-400 font-display font-bold text-sm text-slate-200 transition cursor-pointer">
+            STAGE LOBBY
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. WEB AUDIO API SYNTHESIZER & SOUND FX ENGINE
+       ========================================================================== */
+    class StageAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.activeTimers = [];
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      stopMelody() {
+        this.activeTimers.forEach(id => clearTimeout(id));
+        this.activeTimers = [];
+        document.getElementById('global-eq')?.classList.remove('eq-playing');
+        document.getElementById('card-eq')?.classList.remove('eq-playing');
+      }
+
+      playTone(freq, duration = 0.25, type = 'triangle', volume = 0.16, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      // Play a sequence of notes: [{ f: freq, d: dur, t: startTime, wave: 'sawtooth' }]
+      playMelodySequence(notes, bpm = 128) {
+        this.stopMelody();
+        if (this.muted) return;
+        this.init();
+
+        document.getElementById('global-eq')?.classList.add('eq-playing');
+        document.getElementById('card-eq')?.classList.add('eq-playing');
+
+        let maxEnd = 0;
+        notes.forEach(n => {
+          this.playTone(n.f, n.d, n.wave || 'sawtooth', n.v || 0.14, n.t);
+          // Add subtle sub-bass punch on downbeats
+          if (n.bass) {
+            this.playTone(n.f / 2, n.d * 1.1, 'sine', 0.18, n.t);
+          }
+          if (n.t + n.d > maxEnd) maxEnd = n.t + n.d;
+        });
+
+        const endTimer = setTimeout(() => {
+          document.getElementById('global-eq')?.classList.remove('eq-playing');
+          document.getElementById('card-eq')?.classList.remove('eq-playing');
+        }, maxEnd * 1000 + 120);
+        this.activeTimers.push(endTimer);
+      }
+
+      playSfx(kind) {
+        if (this.muted) return;
+        this.init();
+        if (kind === 'correct') {
+          this.playTone(523.25, 0.12, 'triangle', 0.18, 0);
+          this.playTone(659.25, 0.12, 'triangle', 0.18, 0.09);
+          this.playTone(783.99, 0.25, 'triangle', 0.22, 0.18);
+        } else if (kind === 'wrong') {
+          this.playTone(220, 0.18, 'sawtooth', 0.16, 0);
+          this.playTone(174.61, 0.28, 'sawtooth', 0.16, 0.14);
+        } else if (kind === 'hit0') {
+          this.playTone(523.25, 0.11, 'sine', 0.2, 0);
+        } else if (kind === 'hit1') {
+          this.playTone(587.33, 0.11, 'sine', 0.2, 0);
+        } else if (kind === 'hit2') {
+          this.playTone(659.25, 0.11, 'sine', 0.2, 0);
+        } else if (kind === 'hit3') {
+          this.playTone(783.99, 0.11, 'sine', 0.2, 0);
+        } else if (kind === 'fever') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            this.playTone(f, 0.16, 'square', 0.12, i * 0.06);
+          });
+        }
+      }
+    }
+
+    const audio = new StageAudioEngine();
+
+    /* ==========================================================================
+       2. K-POP STAGE DATABASE (SONGS, SYNTH RIFFS & FANDOM LORE)
+       ========================================================================== */
+    const SONG_HOOKS = [
+      {
+        title: "God's Menu — Stray Kids",
+        bpm: 157,
+        category: "SIGNATURE HOOK & CONCEPT CLUE",
+        emojis: "👨‍🍳🔥🌶️",
+        prompt: "Heavy trap brass hook with an iconic 'DU DU DU DU DU DU' cooking choreography!",
+        subclue: "4th Gen self-producing powerhouse • Released in 2020",
+        options: ["God's Menu — Stray Kids", "MANIAC — Stray Kids", "LALALALA — Stray Kids", "Thunderous — Stray Kids"],
+        notes: [
+          { f: 146.83, d: 0.22, t: 0.00, wave: 'sawtooth', bass: true },
+          { f: 146.83, d: 0.22, t: 0.26, wave: 'sawtooth', bass: true },
+          { f: 174.61, d: 0.22, t: 0.52, wave: 'sawtooth' },
+          { f: 146.83, d: 0.35, t: 0.78, wave: 'sawtooth', bass: true },
+          { f: 293.66, d: 0.14, t: 1.22, wave: 'square' },
+          { f: 293.66, d: 0.14, t: 1.38, wave: 'square' },
+          { f: 293.66, d: 0.14, t: 1.54, wave: 'square' },
+          { f: 293.66, d: 0.14, t: 1.70, wave: 'square' },
+          { f: 261.63, d: 0.14, t: 1.86, wave: 'square' },
+          { f: 220.00, d: 0.32, t: 2.02, wave: 'square', bass: true }
+        ]
+      },
+      {
+        title: "Magnetic — ILLIT",
+        bpm: 131,
+        category: "PLUUGNB SYNTH HOOK",
+        emojis: "🧲💖✨",
+        prompt: "Dreamy, sparkling synth arpeggio singing 'You, you, you, you, like it's magnetic!'",
+        subclue: "Viral 2024 debut smash hit • BELIFT LAB girl group",
+        options: ["Magnetic — ILLIT", "Super Shy — NewJeans", "Cupid — FIFTY FIFTY", "Smart — LE SSERAFIM"],
+        notes: [
+          { f: 659.25, d: 0.18, t: 0.00, wave: 'triangle', bass: true },
+          { f: 587.33, d: 0.18, t: 0.22, wave: 'triangle' },
+          { f: 523.25, d: 0.18, t: 0.44, wave: 'triangle' },
+          { f: 659.25, d: 0.28, t: 0.66, wave: 'triangle', bass: true },
+          { f: 783.99, d: 0.22, t: 1.02, wave: 'triangle' },
+          { f: 659.25, d: 0.22, t: 1.28, wave: 'triangle' },
+          { f: 587.33, d: 0.22, t: 1.54, wave: 'triangle' },
+          { f: 523.25, d: 0.36, t: 1.80, wave: 'triangle', bass: true }
+        ]
+      },
+      {
+        title: "DDU-DU DDU-DU — BLACKPINK",
+        bpm: 140,
+        category: "STADIUM ANTHEM RIFF",
+        emojis: "🔫🖤💗",
+        prompt: "Eastern-inspired synth flute riff leading into a finger-gun chorus drop!",
+        subclue: "First K-Pop group MV to surpass 2 Billion YouTube views",
+        options: ["DDU-DU DDU-DU — BLACKPINK", "Kill This Love — BLACKPINK", "How You Like That — BLACKPINK", "Pink Venom — BLACKPINK"],
+        notes: [
+          { f: 329.63, d: 0.20, t: 0.00, wave: 'sawtooth', bass: true },
+          { f: 329.63, d: 0.20, t: 0.24, wave: 'sawtooth' },
+          { f: 349.23, d: 0.20, t: 0.48, wave: 'sawtooth' },
+          { f: 329.63, d: 0.28, t: 0.72, wave: 'sawtooth', bass: true },
+          { f: 293.66, d: 0.20, t: 1.06, wave: 'sawtooth' },
+          { f: 261.63, d: 0.20, t: 1.30, wave: 'sawtooth' },
+          { f: 246.94, d: 0.42, t: 1.54, wave: 'sawtooth', bass: true }
+        ]
+      },
+      {
+        title: "Dynamite — BTS",
+        bpm: 114,
+        category: "DISCO-POP FUNK HOOK",
+        emojis: "🧨🕺🪩",
+        prompt: "Upbeat retro disco-pop brass & bass groove: 'Shining through the city with a little funk and soul!'",
+        subclue: "First all-South Korean act to debut at #1 on the Billboard Hot 100",
+        options: ["Dynamite — BTS", "Butter — BTS", "Permission to Dance — BTS", "Boy With Luv — BTS"],
+        notes: [
+          { f: 369.99, d: 0.20, t: 0.00, wave: 'triangle', bass: true },
+          { f: 440.00, d: 0.20, t: 0.24, wave: 'triangle' },
+          { f: 493.88, d: 0.24, t: 0.48, wave: 'triangle' },
+          { f: 554.37, d: 0.22, t: 0.78, wave: 'triangle', bass: true },
+          { f: 493.88, d: 0.20, t: 1.04, wave: 'triangle' },
+          { f: 440.00, d: 0.22, t: 1.28, wave: 'triangle' },
+          { f: 369.99, d: 0.36, t: 1.54, wave: 'triangle', bass: true }
+        ]
+      },
+      {
+        title: "Supernova — aespa",
+        bpm: 120,
+        category: "HYPER-POP METALLIC BEAT",
+        emojis: "☄️👽⚡",
+        prompt: "Cosmic electro-funk bassline with 'Su-su-su-Supernova' & 'Body bang!'",
+        subclue: "2024 Song of the Year sweep • SM Entertainment 4-member group",
+        options: ["Supernova — aespa", "Next Level — aespa", "Armageddon — aespa", "Drama — aespa"],
+        notes: [
+          { f: 246.94, d: 0.16, t: 0.00, wave: 'square', bass: true },
+          { f: 246.94, d: 0.16, t: 0.20, wave: 'square' },
+          { f: 246.94, d: 0.16, t: 0.40, wave: 'square' },
+          { f: 369.99, d: 0.28, t: 0.60, wave: 'sawtooth', bass: true },
+          { f: 329.63, d: 0.22, t: 0.94, wave: 'sawtooth' },
+          { f: 293.66, d: 0.22, t: 1.20, wave: 'sawtooth' },
+          { f: 246.94, d: 0.35, t: 1.46, wave: 'square', bass: true }
+        ]
+      },
+      {
+        title: "What is Love? — TWICE",
+        bpm: 170,
+        category: "BUBBLY POP ANTHEM",
+        emojis: "❓🍭💞",
+        prompt: "Bright, energetic synth melody asking 'I wanna know know know know, what is love?'",
+        subclue: "9-member JYP girl group classic featuring famous movie parodies in its MV",
+        options: ["What is Love? — TWICE", "FANCY — TWICE", "TT — TWICE", "Feel Special — TWICE"],
+        notes: [
+          { f: 523.25, d: 0.16, t: 0.00, wave: 'triangle', bass: true },
+          { f: 587.33, d: 0.16, t: 0.18, wave: 'triangle' },
+          { f: 659.25, d: 0.16, t: 0.36, wave: 'triangle' },
+          { f: 783.99, d: 0.28, t: 0.54, wave: 'triangle', bass: true },
+          { f: 659.25, d: 0.18, t: 0.88, wave: 'triangle' },
+          { f: 783.99, d: 0.18, t: 1.10, wave: 'triangle' },
+          { f: 880.00, d: 0.38, t: 1.32, wave: 'triangle', bass: true }
+        ]
+      },
+      {
+        title: "Hype Boy — NewJeans",
+        bpm: 100,
+        category: "Y2K R&B ELECTRO-POP",
+        emojis: "👖🐰💙",
+        prompt: "Smooth, bouncy Y2K synth chords with 'Cause I know what you like boy, you're my chemical hype boy!'",
+        subclue: "2022 debut smash that revolutionized 4th Gen K-Pop sound",
+        options: ["Hype Boy — NewJeans", "OMG — NewJeans", "Attention — NewJeans", "Ditto — NewJeans"],
+        notes: [
+          { f: 440.00, d: 0.22, t: 0.00, wave: 'triangle', bass: true },
+          { f: 523.25, d: 0.22, t: 0.26, wave: 'triangle' },
+          { f: 659.25, d: 0.26, t: 0.52, wave: 'triangle' },
+          { f: 587.33, d: 0.22, t: 0.84, wave: 'triangle', bass: true },
+          { f: 523.25, d: 0.22, t: 1.10, wave: 'triangle' },
+          { f: 440.00, d: 0.36, t: 1.36, wave: 'triangle', bass: true }
+        ]
+      },
+      {
+        title: "Super — SEVENTEEN",
+        bpm: 136,
+        category: "HIGH-ENERGY STAGE ANTHEM",
+        emojis: "🐒🔥💎",
+        prompt: "High-octane Jersey club beat inspired by Sun Wukong: 'Darumdarimda!'",
+        subclue: "Performed with over 200 backup dancers • 13-member self-producing powerhouse",
+        options: ["Super — SEVENTEEN", "HOT — SEVENTEEN", "MAESTRO — SEVENTEEN", "VERY NICE — SEVENTEEN"],
+        notes: [
+          { f: 196.00, d: 0.16, t: 0.00, wave: 'sawtooth', bass: true },
+          { f: 233.08, d: 0.16, t: 0.20, wave: 'sawtooth' },
+          { f: 261.63, d: 0.16, t: 0.40, wave: 'sawtooth' },
+          { f: 293.66, d: 0.26, t: 0.60, wave: 'sawtooth', bass: true },
+          { f: 261.63, d: 0.18, t: 0.92, wave: 'square' },
+          { f: 233.08, d: 0.18, t: 1.14, wave: 'square' },
+          { f: 196.00, d: 0.36, t: 1.36, wave: 'sawtooth', bass: true }
+        ]
+      },
+      {
+        title: "ANTIFRAGILE — LE SSERAFIM",
+        bpm: 105,
+        category: "AFRO-LATIN POP HOOK",
+        emojis: "💪🪽🔥",
+        prompt: "Bouncy reggaeton rhythm with the iconic 'Anti-ti-ti-ti fragile, fragile' hook!",
+        subclue: "Features famous muscle-flexing point choreography",
+        options: ["ANTIFRAGILE — LE SSERAFIM", "FEARLESS — LE SSERAFIM", "UNFORGIVEN — LE SSERAFIM", "EASY — LE SSERAFIM"],
+        notes: [
+          { f: 329.63, d: 0.18, t: 0.00, wave: 'triangle', bass: true },
+          { f: 392.00, d: 0.18, t: 0.22, wave: 'triangle' },
+          { f: 329.63, d: 0.18, t: 0.44, wave: 'triangle' },
+          { f: 293.66, d: 0.24, t: 0.66, wave: 'triangle', bass: true },
+          { f: 261.63, d: 0.22, t: 0.96, wave: 'triangle' },
+          { f: 246.94, d: 0.35, t: 1.22, wave: 'triangle', bass: true }
+        ]
+      },
+      {
+        title: "LOVE DIVE — IVE",
+        bpm: 118,
+        category: "NARCISSISTIC DREAM-POP",
+        emojis: "💘🪞🌊",
+        prompt: "Hypnotic dark-pop percussion & 'Ooh-ooh, ooh-ooh' post-chorus chant!",
+        subclue: "Won Song of the Year at MAMA & Melon Music Awards in 2022",
+        options: ["LOVE DIVE — IVE", "ELEVEN — IVE", "After LIKE — IVE", "I AM — IVE"],
+        notes: [
+          { f: 493.88, d: 0.22, t: 0.00, wave: 'sine', bass: true },
+          { f: 587.33, d: 0.22, t: 0.26, wave: 'sine' },
+          { f: 554.37, d: 0.26, t: 0.52, wave: 'sine' },
+          { f: 493.88, d: 0.22, t: 0.84, wave: 'sine', bass: true },
+          { f: 440.00, d: 0.22, t: 1.10, wave: 'sine' },
+          { f: 369.99, d: 0.38, t: 1.36, wave: 'sine', bass: true }
+        ]
+      }
+    ];
+
+    const LORE_QUESTIONS = [
+      {
+        category: "OFFICIAL FANDOM NAME",
+        emojis: "🧭🐺✨",
+        prompt: "What is the official fandom name of Stray Kids?",
+        subclue: "Meaning: fans are the reason Stray Kids stay where they are",
+        options: ["STAY", "ATINY", "MOA", "ENGENE"],
+        answer: "STAY"
+      },
+      {
+        category: "OFFICIAL FANDOM NAME",
+        emojis: "🧲🌸🎀",
+        prompt: "Which fandom name belongs to the 5-member girl group ILLIT?",
+        subclue: "Derived from the French word 'glitter'",
+        options: ["GLLIT", "MY", "FEARNOT", "DIVE"],
+        answer: "GLLIT"
+      },
+      {
+        category: "3-EMOJI SONG DECODER",
+        emojis: "🧈🥞💛",
+        prompt: "Decode this global chart-topping K-Pop hit from the 3 emojis:",
+        subclue: "Released in May 2021 • Smooth like...",
+        options: ["Butter — BTS", "Ice Cream — BLACKPINK", "Cheese — Stray Kids", "Honey — KARA"],
+        answer: "Butter — BTS"
+      },
+      {
+        category: "OFFICIAL FANDOM NAME",
+        emojis: "💎🎤🕺",
+        prompt: "What is SEVENTEEN's official fandom called?",
+        subclue: "Named because fans make the 13-member diamond shine bright",
+        options: ["CARAT", "EXO-L", "NCTzen", "MONBEBE"],
+        answer: "CARAT"
+      },
+      {
+        category: "GROUP LINEUP TRIVIA",
+        emojis: "🍭9️⃣🌈",
+        prompt: "How many members are in TWICE?",
+        subclue: "Formed through the 2015 survival show 'SIXTEEN'",
+        options: ["9 Members", "7 Members", "8 Members", "11 Members"],
+        answer: "9 Members"
+      },
+      {
+        category: "3-EMOJI SONG DECODER",
+        emojis: "🐍🖤👑",
+        prompt: "Decode this aespa debut hit from the 3 emojis:",
+        subclue: "Released in November 2020 • KWANGYA universe",
+        options: ["Black Mamba — aespa", "Savage — aespa", "Girls — aespa", "Illusion — aespa"],
+        answer: "Black Mamba — aespa"
+      },
+      {
+        category: "OFFICIAL FANDOM NAME",
+        emojis: "👑⚡💃",
+        prompt: "Which JYP girl group calls their official fanbase 'MIDZY'?",
+        subclue: "Sounds like the Korean word for 'trust'",
+        options: ["ITZY", "NMIXX", "TWICE", "NiziU"],
+        answer: "ITZY"
+      },
+      {
+        category: "AGENCY & DEBUT LORE",
+        emojis: "🦇🩸🧛",
+        prompt: "Which group debuted via the survival show 'I-LAND' with the fandom 'ENGENE'?",
+        subclue: "Known for vampire lore and hits like 'Bite Me' & 'Drunk-Dazed'",
+        options: ["ENHYPEN", "TXT", "ZEROBASEONE", "BOYNEXTDOOR"],
+        answer: "ENHYPEN"
+      },
+      {
+        category: "OFFICIAL FANDOM NAME",
+        emojis: "🌊🐬🎲",
+        prompt: "What is the official fandom name of NMIXX?",
+        subclue: "Stands for 'North, South, East, West, Route'",
+        options: ["NSWER", "NEVERLAND", "ORBIT", "REVELUV"],
+        answer: "NSWER"
+      },
+      {
+        category: "3-EMOJI SONG DECODER",
+        emojis: "🐺🌕🌲",
+        prompt: "Decode this legendary EXO hit featuring iconic 'tree of life' choreography:",
+        subclue: "Released in 2013 • Million-seller breakthrough track",
+        options: ["Wolf — EXO", "Growl — EXO", "Monster — EXO", "Love Shot — EXO"],
+        answer: "Wolf — EXO"
+      },
+      {
+        category: "OFFICIAL FANDOM NAME",
+        emojis: "💜🌌🪖",
+        prompt: "What does BTS's official fandom name 'ARMY' stand for?",
+        subclue: "Debuted June 13, 2013",
+        options: [
+          "Adorable Representative M.C. for Youth",
+          "Always Ready Music Youth",
+          "Artistic Rhythm Makers Young",
+          "All-Round Music Youth"
+        ],
+        answer: "Adorable Representative M.C. for Youth"
+      },
+      {
+        category: "3-EMOJI SONG DECODER",
+        emojis: "🍒💣💥",
+        prompt: "Which hit song is represented by 'Cherry + Bomb'?",
+        subclue: "Iconic splits choreography by NCT 127",
+        options: ["Cherry Bomb — NCT 127", "Kick It — NCT 127", "Sticker — NCT 127", "2 Baddies — NCT 127"],
+        answer: "Cherry Bomb — NCT 127"
+      }
+    ];
+
+    /* ==========================================================================
+       3. GLOBAL STATE & PERSISTENCE
+       ========================================================================== */
+    const state = {
+      currentMode: null,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      bestScore: parseInt(localStorage.getItem('kpop_stage_clash_best') || '0', 10),
+      questions: [],
+      qIndex: 0,
+      correctCount: 0,
+      timerInterval: null,
+      timeLeft: 15,
+      maxTime: 15,
+      answered: false
+    };
+
+    function updateHUD() {
+      document.getElementById('hud-score').textContent = state.score.toLocaleString();
+      document.getElementById('hud-combo').textContent = `${state.combo}x`;
+      document.getElementById('hud-best').textContent = state.bestScore.toLocaleString();
+    }
+
+    function saveBestScore() {
+      if (state.score > state.bestScore) {
+        state.bestScore = state.score;
+        localStorage.setItem('kpop_stage_clash_best', String(state.bestScore));
+      }
+      updateHUD();
+    }
+
+    function toggleMute() {
+      audio.muted = !audio.muted;
+      if (audio.muted) audio.stopMelody();
+      document.getElementById('icon-sound-on').classList.toggle('hidden', audio.muted);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', !audio.muted);
+    }
+
+    function showScreen(id) {
+      ['screen-lobby', 'screen-quiz', 'screen-rhythm', 'screen-results'].forEach(s => {
+        document.getElementById(s).classList.add('hidden');
+      });
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function goHome() {
+      clearInterval(state.timerInterval);
+      audio.stopMelody();
+      stopRhythmEngine();
+      showScreen('screen-lobby');
+    }
+
+    function replayLastMode() {
+      if (state.currentMode) startMode(state.currentMode);
+      else goHome();
+    }
+
+    /* ==========================================================================
+       4. MODE 1 (HOOK & BEAT) & MODE 2 (FANDOM & LORE RUSH)
+       ========================================================================== */
+    function startMode(mode) {
+      audio.init();
+      state.currentMode = mode;
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.qIndex = 0;
+      state.correctCount = 0;
+      updateHUD();
+
+      if (mode === 'rhythm') {
+        startRhythmGame();
+        return;
+      }
+
+      showScreen('screen-quiz');
+      const badge = document.getElementById('quiz-mode-badge');
+      const synthBox = document.getElementById('synth-player-box');
+
+      if (mode === 'hook') {
+        state.questions = shuffle(SONG_HOOKS).slice(0, 8);
+        state.maxTime = 15;
+        badge.textContent = 'HOOK & BEAT';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-display font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+        synthBox.classList.remove('hidden');
+      } else {
+        state.questions = shuffle(LORE_QUESTIONS).slice(0, 10);
+        state.maxTime = 12;
+        badge.textContent = 'FANDOM & LORE RUSH';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-display font-bold bg-pink-500/20 text-pink-300 border border-pink-500/40';
+        synthBox.classList.add('hidden');
+      }
+
+      loadQuizQuestion();
+    }
+
+    function loadQuizQuestion() {
+      clearInterval(state.timerInterval);
+      audio.stopMelody();
+      state.answered = false;
+
+      if (state.qIndex >= state.questions.length) {
+        finishStage();
+        return;
+      }
+
+      const q = state.questions[state.qIndex];
+      const total = state.questions.length;
+
+      document.getElementById('quiz-progress').textContent = `${state.qIndex + 1} / ${total}`;
+      document.getElementById('question-category').textContent = q.category;
+      document.getElementById('question-prompt').textContent = q.prompt;
+      document.getElementById('question-subclue').textContent = q.subclue || '';
+
+      const emojiEl = document.getElementById('question-emojis');
+      if (q.emojis) {
+        emojiEl.textContent = q.emojis;
+        emojiEl.classList.remove('hidden');
+      } else {
+        emojiEl.classList.add('hidden');
+      }
+
+      const feedbackEl = document.getElementById('quiz-feedback');
+      feedbackEl.classList.add('hidden');
+
+      // Render shuffled options
+      const grid = document.getElementById('options-grid');
+      grid.innerHTML = '';
+      const opts = shuffle(q.options);
+      const labels = ['A', 'B', 'C', 'D'];
+
+      opts.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn rounded-2xl p-4 text-left flex items-center gap-3.5 cursor-pointer';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 flex items-center justify-center font-display font-bold text-xs text-cyan-400 shrink-0">
+            ${labels[idx]}
+          </span>
+          <span class="font-semibold text-sm sm:text-base text-slate-100">${optText}</span>
+        `;
+        btn.onclick = () => submitQuizAnswer(optText, btn);
+        grid.appendChild(btn);
+      });
+
+      // If Hook & Beat mode, auto-play the synth melody hook
+      if (state.currentMode === 'hook') {
+        document.getElementById('hook-bpm-tag').textContent = `${q.bpm} BPM`;
+        setTimeout(() => {
+          if (!state.answered) audio.playMelodySequence(q.notes, q.bpm);
+        }, 180);
+      }
+
+      // Start countdown timer
+      state.timeLeft = state.maxTime;
+      updateTimerUI();
+      const step = 0.05;
+      state.timerInterval = setInterval(() => {
+        state.timeLeft = Math.max(0, state.timeLeft - step);
+        updateTimerUI();
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerInterval);
+          handleTimeOut();
+        }
+      }, step * 1000);
+    }
+
+    function replayCurrentHook() {
+      const q = state.questions[state.qIndex];
+      if (q && q.notes) {
+        audio.playMelodySequence(q.notes, q.bpm);
+      }
+    }
+
+    function updateTimerUI() {
+      const pct = (state.timeLeft / state.maxTime) * 100;
+      document.getElementById('quiz-timer-text').textContent = `${state.timeLeft.toFixed(1)}s`;
+      document.getElementById('quiz-timer-bar').style.width = `${pct}%`;
+    }
+
+    function submitQuizAnswer(selected, btnEl) {
+      if (state.answered) return;
+      state.answered = true;
+      clearInterval(state.timerInterval);
+      audio.stopMelody();
+
+      const q = state.questions[state.qIndex];
+      const correctAns = state.currentMode === 'hook' ? q.title : q.answer;
+      const isCorrect = selected === correctAns;
+
+      const allBtns = document.querySelectorAll('#options-grid .option-btn');
+      allBtns.forEach(b => {
+        b.disabled = true;
+        if (b.textContent.trim().endsWith(correctAns)) {
+          b.classList.add('correct');
+        }
+      });
+
+      const feedbackEl = document.getElementById('quiz-feedback');
+      feedbackEl.classList.remove('hidden');
+
+      if (isCorrect) {
+        btnEl.classList.add('correct');
+        state.combo += 1;
+        state.maxCombo = Math.max(state.maxCombo, state.combo);
+        state.correctCount += 1;
+
+        const speedBonus = Math.round((state.timeLeft / state.maxTime) * 150);
+        const multiplier = Math.min(3, 1 + (state.combo - 1) * 0.25);
+        const earned = Math.round((200 + speedBonus) * multiplier);
+        state.score += earned;
+
+        audio.playSfx('correct');
+        spawnConfetti(window.innerWidth / 2, window.innerHeight * 0.45, state.combo >= 3 ? 42 : 18);
+
+        feedbackEl.className = 'mt-5 p-3.5 rounded-xl text-center text-sm font-semibold bg-emerald-500/20 border border-emerald-400/50 text-emerald-200';
+        feedbackEl.textContent = `✨ ALL-KILL! +${earned} PTS (${state.combo}x Combo)`;
+      } else {
+        btnEl.classList.add('wrong');
+        state.combo = 0;
+        audio.playSfx('wrong');
+
+        feedbackEl.className = 'mt-5 p-3.5 rounded-xl text-center text-sm font-semibold bg-rose-500/20 border border-rose-400/50 text-rose-200';
+        feedbackEl.textContent = `💥 Missed! Correct answer: ${correctAns}`;
+      }
+
+      saveBestScore();
+
+      setTimeout(() => {
+        state.qIndex += 1;
+        loadQuizQuestion();
+      }, 1450);
+    }
+
+    function handleTimeOut() {
+      if (state.answered) return;
+      state.answered = true;
+      audio.stopMelody();
+
+      const q = state.questions[state.qIndex];
+      const correctAns = state.currentMode === 'hook' ? q.title : q.answer;
+      state.combo = 0;
+      updateHUD();
+      audio.playSfx('wrong');
+
+      document.querySelectorAll('#options-grid .option-btn').forEach(b => {
+        b.disabled = true;
+        if (b.textContent.trim().endsWith(correctAns)) {
+          b.classList.add('correct');
+        }
+      });
+
+      const feedbackEl = document.getElementById('quiz-feedback');
+      feedbackEl.classList.remove('hidden');
+      feedbackEl.className = 'mt-5 p-3.5 rounded-xl text-center text-sm font-semibold bg-amber-500/20 border border-amber-400/50 text-amber-200';
+      feedbackEl.textContent = `⏰ Time's up! The answer was: ${correctAns}`;
+
+      setTimeout(() => {
+        state.qIndex += 1;
+        loadQuizQuestion();
+      }, 1450);
+    }
+
+    /* ==========================================================================
+       5. MODE 3: LIGHTSTICK RHYTHM ARCADE MINI-GAME
+       ========================================================================== */
+    const rhythm = {
+      running: false,
+      rafId: null,
+      beatTimer: null,
+      countdownTimer: null,
+      notes: [],
+      judgements: [],
+      laneFlash: [0, 0, 0, 0],
+      timeLeft: 45,
+      totalNotes: 0,
+      hitNotes: 0,
+      fever: false,
+      stepIndex: 0
+    };
+
+    const LANE_COLORS = ['#38bdf8', '#ec4899', '#a855f7', '#fbbf24'];
+    const LANE_KEYS = ['D', 'F', 'J', 'K'];
+    // Synthesized upbeat K-pop bass/lead pattern for rhythm mode
+    const RHYTHM_MELODY = [261.63, 329.63, 392.00, 523.25, 493.88, 392.00, 329.63, 293.66];
+
+    function startRhythmGame() {
+      showScreen('screen-rhythm');
+      const wrap = document.getElementById('rhythm-canvas-wrap');
+      const canvas = document.getElementById('rhythm-canvas');
+      canvas.width = wrap.clientWidth;
+      canvas.height = wrap.clientHeight;
+
+      rhythm.running = true;
+      rhythm.notes = [];
+      rhythm.judgements = [];
+      rhythm.laneFlash = [0, 0, 0, 0];
+      rhythm.timeLeft = 45;
+      rhythm.totalNotes = 0;
+      rhythm.hitNotes = 0;
+      rhythm.fever = false;
+      rhythm.stepIndex = 0;
+
+      document.getElementById('rhythm-timer').textContent = '45s';
+      document.getElementById('rhythm-acc').textContent = '100%';
+      document.getElementById('fever-badge').classList.add('hidden');
+      wrap.classList.remove('fever-glow');
+      document.getElementById('global-eq')?.classList.add('eq-playing');
+
+      // Spawn lightstick notes synced to a 132 BPM eighth-note pulse (~454ms)
+      rhythm.beatTimer = setInterval(() => {
+        if (!rhythm.running) return;
+        const lane = Math.floor(Math.random() * 4);
+        rhythm.notes.push({
+          lane,
+          y: -24,
+          speed: canvas.height * 0.62, // pixels per second
+          hit: false
+        });
+        rhythm.totalNotes += 1;
+
+        // Play background synth pulse
+        const noteFreq = RHYTHM_MELODY[rhythm.stepIndex % RHYTHM_MELODY.length];
+        audio.playTone(noteFreq / 2, 0.14, 'triangle', 0.08, 0);
+        rhythm.stepIndex += 1;
+      }, 450);
+
+      // 45-second stage timer
+      rhythm.countdownTimer = setInterval(() => {
+        if (!rhythm.running) return;
+        rhythm.timeLeft -= 1;
+        document.getElementById('rhythm-timer').textContent = `${rhythm.timeLeft}s`;
+        if (rhythm.timeLeft <= 0) {
+          stopRhythmEngine();
+          finishStage();
+        }
+      }, 1000);
+
+      let lastTime = performance.now();
+      function loop(now) {
+        if (!rhythm.running) return;
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        updateAndDrawRhythm(canvas, dt);
+        rhythm.rafId = requestAnimationFrame(loop);
+      }
+      rhythm.rafId = requestAnimationFrame(loop);
+    }
+
+    function stopRhythmEngine() {
+      rhythm.running = false;
+      clearInterval(rhythm.beatTimer);
+      clearInterval(rhythm.countdownTimer);
+      if (rhythm.rafId) cancelAnimationFrame(rhythm.rafId);
+      document.getElementById('global-eq')?.classList.remove('eq-playing');
+    }
+
+    function stopRhythmAndGoHome() {
+      stopRhythmEngine();
+      goHome();
+    }
+
+    function updateAndDrawRhythm(canvas, dt) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const laneW = w / 4;
+      const hitY = h - 62;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Draw 4 lanes & flash highlights
+      for (let i = 0; i < 4; i++) {
+        const x = i * laneW;
+        if (rhythm.laneFlash[i] > 0) {
+          ctx.fillStyle = LANE_COLORS[i] + '33';
+          ctx.fillRect(x, 0, laneW, h);
+          rhythm.laneFlash[i] = Math.max(0, rhythm.laneFlash[i] - dt * 4);
+        }
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+
+        // Target Ring on Hit Line
+        ctx.strokeStyle = LANE_COLORS[i];
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(x + laneW / 2, hitY, 20, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Key label
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
+        ctx.font = '700 13px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(LANE_KEYS[i], x + laneW / 2, hitY + 5);
+      }
+
+      // Hit horizon line
+      ctx.strokeStyle = rhythm.fever ? '#ec4899' : 'rgba(56, 189, 248, 0.65)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, hitY);
+      ctx.lineTo(w, hitY);
+      ctx.stroke();
+
+      // Update & draw falling Neon Lightstick orbs
+      for (let i = rhythm.notes.length - 1; i >= 0; i--) {
+        const n = rhythm.notes[i];
+        n.y += n.speed * dt;
+
+        // Miss check if passed bottom threshold
+        if (!n.hit && n.y > hitY + 46) {
+          n.hit = true;
+          state.combo = 0;
+          setFeverMode(false);
+          updateHUD();
+          updateRhythmAccuracy();
+          addJudgement('MISS', '#f43f5e', n.lane * laneW + laneW / 2, hitY - 24);
+        }
+
+        if (n.y > h + 40 || n.hit) {
+          if (n.hit) rhythm.notes.splice(i, 1);
+          continue;
+        }
+
+        const cx = n.lane * laneW + laneW / 2;
+        const color = LANE_COLORS[n.lane];
+
+        // Glowing Lightstick Orb
+        ctx.save();
+        ctx.shadowBlur = 16;
+        ctx.shadowColor = color;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(cx, n.y, 17, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Inner white core + mini handle
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(cx, n.y - 2, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(cx - 2.5, n.y + 8, 5, 11);
+        ctx.restore();
+      }
+
+      // Draw floating hit judgements (PERFECT / GREAT / MISS)
+      for (let i = rhythm.judgements.length - 1; i >= 0; i--) {
+        const j = rhythm.judgements[i];
+        j.y -= 42 * dt;
+        j.alpha -= dt * 1.6;
+        if (j.alpha <= 0) {
+          rhythm.judgements.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = j.alpha;
+        ctx.fillStyle = j.color;
+        ctx.font = '900 15px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(j.text, j.x, j.y);
+        ctx.restore();
+      }
+    }
+
+    function triggerLane(lane) {
+      if (!rhythm.running) return;
+      const canvas = document.getElementById('rhythm-canvas');
+      const laneW = canvas.width / 4;
+      const hitY = canvas.height - 62;
+      rhythm.laneFlash[lane] = 1;
+
+      // Find closest unhit note in this lane
+      let bestIdx = -1;
+      let bestDist = Infinity;
+      rhythm.notes.forEach((n, idx) => {
+        if (!n.hit && n.lane === lane) {
+          const dist = Math.abs(n.y - hitY);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestIdx = idx;
+          }
+        }
+      });
+
+      const cx = lane * laneW + laneW / 2;
+
+      if (bestIdx !== -1 && bestDist <= 56) {
+        const note = rhythm.notes[bestIdx];
+        note.hit = true;
+        rhythm.hitNotes += 1;
+        state.combo += 1;
+        state.maxCombo = Math.max(state.maxCombo, state.combo);
+
+        if (state.combo >= 10 && !rhythm.fever) {
+          setFeverMode(true);
+          audio.playSfx('fever');
+        } else {
+          audio.playSfx(`hit${lane}`);
+        }
+
+        const mult = rhythm.fever ? 2 : 1;
+        if (bestDist <= 24) {
+          state.score += 150 * mult;
+          addJudgement('PERFECT!', '#38bdf8', cx, hitY - 26);
+          const rect = canvas.getBoundingClientRect();
+          spawnConfetti(rect.left + cx, rect.top + hitY, 8);
+        } else {
+          state.score += 90 * mult;
+          addJudgement('GREAT', '#a855f7', cx, hitY - 26);
+        }
+        saveBestScore();
+        updateRhythmAccuracy();
+      } else {
+        // Empty tap penalty
+        state.combo = 0;
+        setFeverMode(false);
+        updateHUD();
+        addJudgement('MISS', '#f43f5e', cx, hitY - 26);
+      }
+    }
+
+    function setFeverMode(active) {
+      rhythm.fever = active;
+      const wrap = document.getElementById('rhythm-canvas-wrap');
+      const badge = document.getElementById('fever-badge');
+      if (active) {
+        wrap.classList.add('fever-glow');
+        badge.classList.remove('hidden');
+      } else {
+        wrap.classList.remove('fever-glow');
+        badge.classList.add('hidden');
+      }
+    }
+
+    function addJudgement(text, color, x, y) {
+      rhythm.judgements.push({ text, color, x, y, alpha: 1 });
+    }
+
+    function updateRhythmAccuracy() {
+      const denom = Math.max(1, rhythm.totalNotes);
+      const pct = Math.min(100, Math.round((rhythm.hitNotes / denom) * 100));
+      document.getElementById('rhythm-acc').textContent = `${pct}%`;
+    }
+
+    // Keyboard bindings for D, F, J, K
+    window.addEventListener('keydown', (e) => {
+      if (!rhythm.running) return;
+      const key = e.key.toUpperCase();
+      const idx = LANE_KEYS.indexOf(key);
+      if (idx !== -1) {
+        e.preventDefault();
+        triggerLane(idx);
+      }
+    });
+
+    // Resize handling for responsive rhythm canvas
+    window.addEventListener('resize', () => {
+      const fx = document.getElementById('fx-canvas');
+      fx.width = window.innerWidth;
+      fx.height = window.innerHeight;
+
+      if (rhythm.running) {
+        const wrap = document.getElementById('rhythm-canvas-wrap');
+        const canvas = document.getElementById('rhythm-canvas');
+        canvas.width = wrap.clientWidth;
+        canvas.height = wrap.clientHeight;
+      }
+    });
+
+    /* ==========================================================================
+       6. STAGE RESULT RANKING & CONFETTI PARTICLE ENGINE
+       ========================================================================== */
+    function finishStage() {
+      saveBestScore();
+      showScreen('screen-results');
+
+      let acc = 100;
+      if (state.currentMode === 'rhythm') {
+        acc = Math.min(100, Math.round((rhythm.hitNotes / Math.max(1, rhythm.totalNotes)) * 100));
+      } else {
+        acc = Math.round((state.correctCount / Math.max(1, state.questions.length)) * 100);
+      }
+
+      // Rank badge tiering
+      let rank = 'TRAINEE';
+      let icon = '🎧';
+      let msg = 'Keep practicing in the studio—your debut showcase is right around the corner!';
+
+      if (state.score >= 2800 || acc >= 92) {
+        rank = 'K-POP LEGEND';
+        icon = '👑';
+        msg = 'Certified All-Kill! You dominated the main stage like a global stadium icon!';
+      } else if (state.score >= 2000 || acc >= 80) {
+        rank = 'WORLD TOUR HEADLINER';
+        icon = '🌍';
+        msg = 'Sold-out arena energy! Millions of lightsticks are waving for your encore!';
+      } else if (state.score >= 1300 || acc >= 65) {
+        rank = 'MAIN VOCALIST';
+        icon = '🎤';
+        msg = 'Golden vocals & sharp instincts! You carried the chorus effortlessly!';
+      } else if (state.score >= 700 || acc >= 45) {
+        rank = 'ROOKIE OF THE YEAR';
+        icon = '🌟';
+        msg = 'Strong debut performance! A few more rehearsals and you will top the charts!';
+      }
+
+      document.getElementById('result-badge-icon').textContent = icon;
+      document.getElementById('result-rank-title').textContent = rank;
+      document.getElementById('result-score').textContent = state.score.toLocaleString();
+      document.getElementById('result-combo').textContent = `${state.maxCombo}x`;
+      document.getElementById('result-accuracy').textContent = `${acc}%`;
+      document.getElementById('result-message').textContent = msg;
+
+      audio.playSfx('fever');
+      spawnConfetti(window.innerWidth / 2, window.innerHeight * 0.35, 70);
+    }
+
+    // Lightweight Neon Confetti Burst System
+    const fxCanvas = document.getElementById('fx-canvas');
+    fxCanvas.width = window.innerWidth;
+    fxCanvas.height = window.innerHeight;
+    const fxCtx = fxCanvas.getContext('2d');
+    let particles = [];
+
+    function spawnConfetti(x, y, count = 24) {
+      const colors = ['#38bdf8', '#ec4899', '#a855f7', '#fbbf24', '#34d399'];
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2 + Math.random() * 6;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2,
+          size: 4 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          rot: Math.random() * 360
+        });
+      }
+    }
+
+    function animateConfetti() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.16; // gravity
+        p.alpha -= 0.018;
+        p.rot += 6;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        fxCtx.save();
+        fxCtx.globalAlpha = p.alpha;
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate((p.rot * Math.PI) / 180);
+        fxCtx.fillStyle = p.color;
+        fxCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        fxCtx.restore();
+      }
+      requestAnimationFrame(animateConfetti);
+    }
+
+    window.onload = () => {
+      updateHUD();
+      animateConfetti();
+    };
+  </script>
+</body>
+</html>
